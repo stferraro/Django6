@@ -1,0 +1,70 @@
+# Configuración de Ruff (linter + formateador) para el proyecto Django 6
+# Docs: https://docs.astral.sh/ruff/configuration/
+# Reglas: https://docs.astral.sh/ruff/rules/
+
+target-version = "py313"
+line-length = 120
+
+# Respetar las exclusiones aunque pre-commit pase los archivos explícitamente
+force-exclude = true
+extend-exclude = [
+    "**/migrations/*",
+    "staticfiles",
+    "media",
+    "graphify-out",
+]
+
+[lint]
+select = [
+    "E",    # pycodestyle: errores de estilo PEP 8
+    "W",    # pycodestyle: advertencias de estilo
+    "F",    # Pyflakes: imports/variables sin usar, nombres indefinidos
+    "I",    # isort: orden de imports
+    "N",    # pep8-naming: convenciones de nombres
+    "UP",   # pyupgrade: sintaxis moderna de Python 3.13
+    "B",    # flake8-bugbear: errores lógicos frecuentes
+    "C4",   # flake8-comprehensions: comprensiones más claras
+    "SIM",  # flake8-simplify: simplificaciones
+    "PIE",  # flake8-pie: código innecesario
+    "RET",  # flake8-return: returns consistentes
+    "T20",  # flake8-print: prohíbe print() olvidados
+    "DTZ",  # flake8-datetimez: fechas sin zona horaria (Django usa USE_TZ)
+    "S",    # flake8-bandit: problemas de seguridad
+    "DJ",   # flake8-django: buenas prácticas de Django
+    "PTH",  # flake8-use-pathlib: pathlib en vez de os.path
+    "ERA",  # eradicate: código comentado olvidado
+    "RUF",  # reglas propias de Ruff
+]
+
+ignore = [
+    "RUF012",  # atributos de clase mutables: choca con Meta, admin y serializers de Django
+    "W191",    # tabulaciones: conflicto con el formateador
+]
+
+[lint.per-file-ignores]
+# Los tests usan assert y datos de prueba "inseguros" a propósito
+"**/tests.py" = ["S101", "S105", "S106"]
+"**/tests/**" = ["S101", "S105", "S106"]
+# SECRET_KEY de desarrollo generada por startproject.
+# TODO: moverla a una variable de entorno antes de desplegar.
+"config/settings.py" = ["S105"]
+
+[lint.isort]
+known-first-party = ["config", "hola_mundo", "guess_number"]
+section-order = [
+    "future",
+    "standard-library",
+    "django",
+    "third-party",
+    "first-party",
+    "local-folder",
+]
+
+[lint.isort.sections]
+django = ["django"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+docstring-code-format = true

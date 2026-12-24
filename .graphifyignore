@@ -1,0 +1,21 @@
+# Exclusiones de graphify para el proyecto Django
+# (además de lo que ya ignora .gitignore)
+
+# Migraciones: código autogenerado que mete ruido en el grafo
+**/migrations/
+
+# Estáticos, subidas y plantillas de terceros
+staticfiles/
+static_root/
+media/
+**/static/vendor/
+
+# Dependencias y lockfiles
+.venv/
+uv.lock
+
+# Salida del propio graphify
+graphify-out/
+
+# Varios
+LICENSE

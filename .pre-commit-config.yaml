@@ -1,0 +1,65 @@
+# Pre-commit para Django 6.1 + Python 3.13 (uv)
+# Instalar:   uv run pre-commit install
+# Ejecutar:   uv run pre-commit run --all-files
+# Actualizar: uv run pre-commit autoupdate
+
+default_language_version:
+  python: python3.13
+
+exclude: |
+  (?x)^(
+    .*/migrations/.*|
+    staticfiles/.*|
+    media/.*
+  )$
+
+repos:
+  # Checks genéricos del repositorio
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: debug-statements
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+  # Mantiene uv.lock sincronizado con pyproject.toml
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.14.0
+    hooks:
+      - id: uv-lock
+
+  # Moderniza el código a las APIs de Django 6.1
+  - repo: https://github.com/adamchainz/django-upgrade
+    rev: 1.33.0
+    hooks:
+      - id: django-upgrade
+        args: ["--target-version", "6.1"]
+
+  # Linter + formateador (usa la config de [tool.ruff] en pyproject.toml)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  # mypy con django-stubs y drf-stubs, usando el entorno del proyecto (.venv)
+  # para que los plugins encuentren Django, DRF y config.settings.
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: uv run --frozen mypy
+        language: system
+        types: [python]
+        require_serial: true
